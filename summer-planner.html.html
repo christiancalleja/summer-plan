@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Summer Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sun: #FFB800;
+    --sky: #4FC3F7;
+    --grass: #66BB6A;
+    --coral: #FF7043;
+    --lavender: #AB47BC;
+    --sand: #FFF8E1;
+    --white: #ffffff;
+    --ink: #1a1a2e;
+    --soft: #f0f9ff;
+    --card-shadow: 0 4px 20px rgba(0,0,0,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--sand);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--sky) 0%, #0288D1 100%);
+    padding: 28px 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(255,184,0,0.2) 0%, transparent 50%);
+  }
+  .header-inner { position: relative; z-index: 1; }
+  header h1 {
+    font-family: 'Lilita One', cursive;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--white);
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.15);
+    letter-spacing: 1px;
+  }
+  header p {
+    color: rgba(255,255,255,0.9);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .sun-emoji { font-size: 2.5rem; display: inline-block; animation: spin 8s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px 16px 0;
+    flex-wrap: wrap;
+  }
+  .tab {
+    padding: 10px 22px;
+    border: 3px solid transparent;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .tab:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+  .tab.active { color: white; border-color: transparent; transform: translateY(-2px); }
+  .tab[data-tab="week"].active { background: #5C6BC0; }
+  .tab[data-tab="schedule"].active { background: var(--sky); }
+  .tab[data-tab="chores"].active { background: var(--grass); }
+  .tab[data-tab="mychores"].active { background: #8D6E63; }
+  .tab[data-tab="routine"].active { background: var(--coral); }
+  .tab[data-tab="tips"].active { background: var(--lavender); }
+
+  /* ── MAIN CONTENT ── */
+  .content {
+    max-width: 960px;
+    margin: 24px auto 48px;
+    padding: 0 16px;
+  }
+  .panel { display: none; animation: fadeUp 0.3s ease; }
+  .panel.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.7rem;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: white;
+    background: var(--sky);
+  }
+
+  /* ── WEEKLY VIEW ── */
+  .week-table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 28px;
+  }
+  table.week-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    min-width: 760px;
+  }
+  table.week-table th {
+    background: #283593;
+    color: white;
+    padding: 10px 8px;
+    font-family: 'Lilita One', cursive;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+  table.week-table th:first-child { width: 90px; }
+  table.week-table td {
+    padding: 8px;
+    border: 1px solid #f0f0f0;
+    font-size: 0.74rem;
+    vertical-align: top;
+    text-align: center;
+    line-height: 1.3;
+  }
+  table.week-table td.time-col {
+    background: #f5f5f7;
+    font-weight: 800;
+    font-size: 0.72rem;
+    color: #555;
+    white-space: nowrap;
+  }
+  .cell-block {
+    border-radius: 8px;
+    padding: 5px 4px;
+    font-weight: 700;
+    color: white;
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+  .cell-free { color: #999; font-style: italic; font-weight: 600; }
+  .cell-piano { background: linear-gradient(135deg, #8E24AA, #5E35B1); }
+  .cell-church { background: linear-gradient(135deg, #FF7043, #D84315); }
+  .cell-babysit { background: linear-gradient(135deg, #26A69A, #00695C); }
+  .cell-mass { background: linear-gradient(135deg, #5C6BC0, #283593); }
+  .cell-prayer { background: linear-gradient(135deg, #FFB300, #F57C00); }
+  .cell-beach { background: linear-gradient(135deg, #29B6F6, #0277BD); }
+  .cell-library { background: linear-gradient(135deg, #66BB6A, #2E7D32); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #555;
+  }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .daytype-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-bottom: 10px;
+  }
+  .daytype-card {
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+  .daytype-head {
+    padding: 14px 18px;
+    color: white;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.1rem;
+  }
+  .daytype-body { padding: 14px 18px 18px; }
+  .mini-row {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #f0f0f0;
+    font-size: 0.82rem;
+  }
+  .mini-row:last-child { border-bottom: none; }
+  .mini-time { font-weight: 800; color: #888; width: 78px; flex-shrink: 0; font-size: 0.74rem; }
+  .mini-text { flex: 1; }
+  .mini-text strong { font-weight: 700; }
+
+  .note-banner {
+    background: #FFF3E0;
+    border-left: 4px solid var(--sun);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* ── MY CHORES (Parent) ── */
+  .mychore-table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 24px;
+  }
+  table.mychore-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    min-width: 700px;
+  }
+  table.mychore-table th {
+    background: #6D4C41;
+    color: white;
+    padding: 10px 8px;
+    font-family: 'Lilita One', cursive;
+    font-size: 0.95rem;
+    text-align: center;
+  }
+  table.mychore-table th:first-child { width: 130px; }
+  table.mychore-table td {
+    padding: 10px 8px;
+    border: 1px solid #f0f0f0;
+    font-size: 0.78rem;
+    text-align: center;
+    vertical-align: middle;
+  }
+  table.mychore-table td.row-label {
+    background: #f5f5f7;
+    font-weight: 800;
+    text-align: left;
+    padding-left: 14px;
+    font-size: 0.82rem;
+  }
+  .mc-yes {
+    display: inline-block;
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    background: #8D6E63;
+    color: white;
+    font-weight: 900;
+    line-height: 26px;
+    cursor: pointer;
+  }
+  .mc-dash {
+    color: #ddd;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-block;
+    width: 26px;
+  }
+
+  .daily-anchor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .anchor-card {
+    background: white;
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: var(--card-shadow);
+    border-left: 5px solid #8D6E63;
+  }
+  .anchor-card h4 {
+    font-family: 'Lilita One', cursive;
+    font-size: 1rem;
+    margin-bottom: 10px;
+    color: #5D4037;
+  }
+  .anchor-card ul { list-style: none; }
+  .anchor-card li {
+    font-size: 0.85rem;
+    padding: 4px 0;
+    color: #555;
+  }
+
+  /* ── DAILY SCHEDULE ── */
+  .schedule-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .schedule-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.15s;
+  }
+  .schedule-row:hover { transform: translateX(4px); }
+  .time-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 8px;
+    font-weight: 900;
+    font-size: 0.78rem;
+    color: white;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .time-block .emoji { font-size: 1.3rem; margin-bottom: 2px; }
+  .activity-block {
+    background: white;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .activity-block strong {
+    font-weight: 800;
+    font-size: 1rem;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .activity-block span {
+    font-size: 0.82rem;
+    color: #666;
+    line-height: 1.4;
+  }
+
+  .color-morning { background: linear-gradient(135deg, #FF9800, #FFB800); }
+  .color-play    { background: linear-gradient(135deg, var(--grass), #43A047); }
+  .color-learn   { background: linear-gradient(135deg, var(--sky), #0288D1); }
+  .color-lunch   { background: linear-gradient(135deg, var(--coral), #E64A19); }
+  .color-swim    { background: linear-gradient(135deg, #26C6DA, #0097A7); }
+  .color-chores  { background: linear-gradient(135deg, #8D6E63, #6D4C41); }
+  .color-creative{ background: linear-gradient(135deg, var(--lavender), #7B1FA2); }
+  .color-outside { background: linear-gradient(135deg, #9CCC65, #558B2F); }
+  .color-dinner  { background: linear-gradient(135deg, #EF5350, #B71C1C); }
+  .color-wind    { background: linear-gradient(135deg, #5C6BC0, #283593); }
+  .color-night   { background: linear-gradient(135deg, #42A5F5, #1565C0); }
+
+  /* ── CHORES ── */
+  .kids-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .kid-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+  .kid-header {
+    padding: 18px 20px 14px;
+    color: white;
+    position: relative;
+  }
+  .kid-header h3 {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.4rem;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.2);
+  }
+  .kid-header .age-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 2px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .kid-oldest .kid-header { background: linear-gradient(135deg, #FF7043, #BF360C); }
+  .kid-middle .kid-header { background: linear-gradient(135deg, #AB47BC, #6A1B9A); }
+  .kid-youngest .kid-header { background: linear-gradient(135deg, #26C6DA, #006064); }
+
+  .chore-list { padding: 16px 20px 20px; }
+  .chore-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed #eee;
+    font-size: 0.9rem;
+  }
+  .chore-item:last-child { border-bottom: none; }
+  .chore-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2.5px solid #ddd;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    margin-top: 1px;
+  }
+  .chore-check:hover { border-color: var(--grass); background: #f0fff0; }
+  .chore-check.checked { background: var(--grass); border-color: var(--grass); color: white; }
+  .chore-text { line-height: 1.4; }
+  .chore-text strong { display: block; font-weight: 700; }
+  .chore-text small { color: #888; font-size: 0.78rem; }
+  .chore-freq {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .freq-daily { background: #E8F5E9; color: #2E7D32; }
+  .freq-weekly { background: #E3F2FD; color: #1565C0; }
+
+  /* ── ROUTINE CHECKLISTS ── */
+  .routine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .routine-card {
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+  }
+  .routine-header {
+    padding: 16px 20px;
+    color: white;
+    font-family: 'Lilita One', cursive;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .routine-morning { background: linear-gradient(135deg, #FFB800, #FF9800); }
+  .routine-lunch   { background: linear-gradient(135deg, #66BB6A, #388E3C); }
+  .routine-bedtime { background: linear-gradient(135deg, #5C6BC0, #283593); }
+
+  .routine-steps { padding: 16px 20px 20px; }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px dashed #eee;
+    cursor: pointer;
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.78rem;
+    color: white;
+    flex-shrink: 0;
+  }
+  .morning-num { background: #FFB800; }
+  .lunch-num   { background: #66BB6A; }
+  .bedtime-num { background: #5C6BC0; }
+
+  .step-item .step-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+    flex: 1;
+  }
+  .step-item.done .step-text { text-decoration: line-through; color: #aaa; }
+  .step-emoji { font-size: 1.1rem; }
+
+  /* ── TIPS ── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .tip-card {
+    background: white;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: var(--card-shadow);
+    border-top: 5px solid var(--sky);
+  }
+  .tip-card:nth-child(2) { border-color: var(--grass); }
+  .tip-card:nth-child(3) { border-color: var(--coral); }
+  .tip-card:nth-child(4) { border-color: var(--lavender); }
+  .tip-card:nth-child(5) { border-color: var(--sun); }
+  .tip-card:nth-child(6) { border-color: #26C6DA; }
+  .tip-card h3 {
+    font-family: 'Lilita One', cursive;
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tip-card ul { list-style: none; }
+  .tip-card li {
+    font-size: 0.88rem;
+    padding: 5px 0;
+    border-bottom: 1px dashed #f0f0f0;
+    padding-left: 18px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .tip-card li:last-child { border-bottom: none; }
+  .tip-card li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: #ccc;
+    font-weight: 700;
+  }
+
+  /* ── PRINT BUTTON ── */
+  .action-bar {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 24px 0 0;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+  .btn-sky   { background: var(--sky); color: white; }
+  .btn-sun   { background: var(--sun); color: var(--ink); }
+  .btn-coral { background: var(--coral); color: white; }
+
+  /* ── RESET BAR ── */
+  .reset-bar {
+    text-align: center;
+    margin-top: 16px;
+  }
+  .btn-ghost {
+    background: none;
+    border: 2px solid #ddd;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    color: #888;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--coral); color: var(--coral); }
+
+  @media (max-width: 500px) {
+    .schedule-row { grid-template-columns: 90px 1fr; }
+    .time-block { font-size: 0.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div><span class="sun-emoji">☀️</span></div>
+    <h1>Summer Command Center</h1>
+    <p>Weekly rhythm · Chores · Routines · Tips for 3 kids in Malta</p>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" data-tab="week">🗓️ Weekly View</button>
+  <button class="tab" data-tab="schedule">📅 Typical Day</button>
+  <button class="tab" data-tab="chores">✅ Kids' Chores</button>
+  <button class="tab" data-tab="mychores">🧺 My Chores</button>
+  <button class="tab" data-tab="routine">🌅 Routines</button>
+  <button class="tab" data-tab="tips">💡 Tips & Ideas</button>
+</div>
+
+<div class="content">
+
+  <!-- ══════════════════════════════════════ WEEK VIEW ══ -->
+  <div class="panel active" id="panel-week">
+    <p class="section-title">🗓️ Weekly Overview <span class="badge" style="background:#5C6BC0;">Fixed commitments</span></p>
+
+    <div class="note-banner">
+      📌 <strong>This is your skeleton.</strong> Everything below (chores, learning, free play) fills in around these fixed commitments. The "Typical Day" tab shows what a free day looks like in detail — use this tab to see how the week actually shapes up.
+    </div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot cell-piano"></div>Piano (eldest)</div>
+      <div class="legend-item"><div class="legend-dot cell-church"></div>Church class (2 eldest)</div>
+      <div class="legend-item"><div class="legend-dot cell-babysit"></div>Church + babysitter</div>
+      <div class="legend-item"><div class="legend-dot cell-mass"></div>Family Mass</div>
+      <div class="legend-item"><div class="legend-dot cell-prayer"></div>Family prayer</div>
+      <div class="legend-item"><div class="legend-dot cell-beach"></div>Beach trip</div>
+      <div class="legend-item"><div class="legend-dot cell-library"></div>Library visit</div>
+    </div>
+
+    <div class="week-table-wrap">
+      <table class="week-table">
+        <tr>
+          <th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+        </tr>
+        <tr>
+          <td class="time-col">Morning</td>
+          <td><div class="cell-block cell-beach">🏖️ Beach<br>(kids)</div></td>
+          <td><div class="cell-block cell-piano">🎹 Piano<br>(eldest)</div></td>
+          <td><div class="cell-block cell-beach">🏖️ Beach<br>(kids)</div></td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td><div class="cell-block cell-prayer">🙏 Family<br>prayer ~30m</div></td>
+        </tr>
+        <tr>
+          <td class="time-col">Midday</td>
+          <td>Home / lunch</td>
+          <td>Free / flexible</td>
+          <td>Home / lunch</td>
+          <td>Free / flexible</td>
+          <td>Free / flexible</td>
+          <td>Free / flexible</td>
+          <td>Free / flexible</td>
+        </tr>
+        <tr>
+          <td class="time-col">Afternoon</td>
+          <td>Free play</td>
+          <td>Free play</td>
+          <td>Free play</td>
+          <td><div class="cell-block cell-library">📚 Library<br>visit</div></td>
+          <td>Free play</td>
+          <td>Free play</td>
+          <td>Free play</td>
+        </tr>
+        <tr>
+          <td class="time-col">Evening<br><span style="font-weight:600;">(~4:30–7:30)</span></td>
+          <td><div class="cell-block cell-church">⛪ Church class<br>4:30–7:30</div></td>
+          <td>—</td>
+          <td>—</td>
+          <td><div class="cell-block cell-church">⛪ Church class<br>5:00–7:30</div></td>
+          <td><div class="cell-block cell-beach">🏖️ Beach<br>(whole family)</div></td>
+          <td>—</td>
+          <td><div class="cell-block cell-beach">🏖️ Beach<br>(whole family)</div></td>
+        </tr>
+        <tr>
+          <td class="time-col">7:30pm</td>
+          <td>—</td>
+          <td><div class="cell-block cell-babysit">👶 Church<br>(babysitter)</div></td>
+          <td>—</td>
+          <td>—</td>
+          <td>—</td>
+          <td><div class="cell-block cell-mass">⛪ Family Mass<br>7:30–10pm</div></td>
+          <td>—</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="daytype-grid">
+
+      <div class="daytype-card">
+        <div class="daytype-head" style="background:linear-gradient(135deg,#29B6F6,#0277BD);">🏖️ Monday Pattern</div>
+        <div class="daytype-body">
+          <div class="mini-row"><div class="mini-time">Morning</div><div class="mini-text"><strong>Beach with the kids</strong> — head home in time for lunch</div></div>
+          <div class="mini-row"><div class="mini-time">Midday</div><div class="mini-text">Lunch, rinse off, quiet time / nap for toddler</div></div>
+          <div class="mini-row"><div class="mini-time">4:30–7:30</div><div class="mini-text"><strong>Two eldest leave</strong> for church class</div></div>
+          <div class="mini-row"><div class="mini-time">Until 7:30</div><div class="mini-text">You + toddler have one-on-one time at home</div></div>
+        </div>
+      </div>
+
+      <div class="daytype-card">
+        <div class="daytype-head" style="background:linear-gradient(135deg,#8E24AA,#5E35B1);">🎹 Tuesday Pattern</div>
+        <div class="daytype-body">
+          <div class="mini-row"><div class="mini-time">Morning</div><div class="mini-text"><strong>Piano lesson</strong> for eldest — younger two stay home or tag along</div></div>
+          <div class="mini-row"><div class="mini-time">Day</div><div class="mini-text">Normal routine resumes after piano</div></div>
+          <div class="mini-row"><div class="mini-time">7:30pm</div><div class="mini-text">Church session with babysitter — a real night off for you, or couple time!</div></div>
+          <div class="mini-row"><div class="mini-time">Tip</div><div class="mini-text">Your easiest evening — lean into it</div></div>
+        </div>
+      </div>
+
+      <div class="daytype-card">
+        <div class="daytype-head" style="background:linear-gradient(135deg,#29B6F6,#0277BD);">🏖️ Wednesday Pattern</div>
+        <div class="daytype-body">
+          <div class="mini-row"><div class="mini-time">Morning</div><div class="mini-text"><strong>Beach with the kids</strong> — your other beach morning</div></div>
+          <div class="mini-row"><div class="mini-time">Midday</div><div class="mini-text">Lunch, rinse off, quiet time / nap for toddler</div></div>
+          <div class="mini-row"><div class="mini-time">Evening</div><div class="mini-text">Totally free — no fixed commitments today</div></div>
+          <div class="mini-row"><div class="mini-time">Tip</div><div class="mini-text">A good day to catch up on weekly chores (floors, dusting) after the beach</div></div>
+        </div>
+      </div>
+
+      <div class="daytype-card">
+        <div class="daytype-head" style="background:linear-gradient(135deg,#FF7043,#D84315);">⛪ Thursday Pattern</div>
+        <div class="daytype-body">
+          <div class="mini-row"><div class="mini-time">Morning</div><div class="mini-text">Normal routine — chores, learning, free play as usual</div></div>
+          <div class="mini-row"><div class="mini-time">Afternoon</div><div class="mini-text"><strong>Library visit</strong> — cool, free, and great for picking next week's books</div></div>
+          <div class="mini-row"><div class="mini-time">5:00–7:30</div><div class="mini-text"><strong>Two eldest leave</strong> for church class</div></div>
+          <div class="mini-row"><div class="mini-time">Until 7:30</div><div class="mini-text">You + toddler have one-on-one time</div></div>
+          <div class="mini-row"><div class="mini-time">Evening</div><div class="mini-text">Dinner shifts later, or feed toddler earlier and the older two eat after class</div></div>
+        </div>
+      </div>
+
+      <div class="daytype-card">
+        <div class="daytype-head" style="background:linear-gradient(135deg,#29B6F6,#0277BD);">🏖️ Friday Pattern</div>
+        <div class="daytype-body">
+          <div class="mini-row"><div class="mini-time">Day</div><div class="mini-text">Normal routine — no fixed commitments</div></div>
+          <div class="mini-row"><div class="mini-time">Late afternoon</div><div class="mini-text">Early, light dinner or snacks before heading out</div></div>
+          <div class="mini-row"><div class="mini-time">Evening</div><div class="mini-text"><strong>Whole family beach trip</strong> — a nice way to end the week together</div></div>
+          <div class="mini-row"><div class="mini-time">Tip</div><div class="mini-text">Pack a proper dinner/picnic for the beach if going late</div></div>
+        </div>
+      </div>
+
+      <div class="daytype-card">
+        <div class="daytype-head" style="background:linear-gradient(135deg,#5C6BC0,#283593);">⛪ Saturday Pattern</div>
+        <div class="daytype-body">
+          <div class="mini-row"><div class="mini-time">Day</div><div class="mini-text">Free day — errands, rest, or a slower pace</div></div>
+          <div class="mini-row"><div class="mini-time">Late afternoon</div><div class="mini-text">Early dinner before Mass, or a light snack before and proper dinner after 10pm</div></div>
+          <div class="mini-row"><div class="mini-time">7:30–10pm</div><div class="mini-text"><strong>Family Mass</strong> — toddler may need a quiet activity bag for the pew</div></div>
+          <div class="mini-row"><div class="mini-time">After 10pm</div><div class="mini-text">Late night — consider a slightly later wake-up allowed Sunday</div></div>
+        </div>
+      </div>
+
+      <div class="daytype-card" style="grid-column: span 1;">
+        <div class="daytype-head" style="background:linear-gradient(135deg,#FFB300,#F57C00);">🙏 Sunday Pattern</div>
+        <div class="daytype-body">
+          <div class="mini-row"><div class="mini-time">Morning</div><div class="mini-text">Slightly slower start after Saturday's late night</div></div>
+          <div class="mini-row"><div class="mini-time">~30 min</div><div class="mini-text"><strong>Family prayer time</strong> before lunch — a nice anchor for the week</div></div>
+          <div class="mini-row"><div class="mini-time">Evening</div><div class="mini-text"><strong>Whole family beach trip</strong> — relaxed end to the weekend</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-sky" onclick="window.print()">🖨️ Print Weekly View</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ SCHEDULE ══ -->
+  <div class="panel" id="panel-schedule">
+    <p class="section-title">📅 Typical "Home Day" <span class="badge">No fixed commitments</span></p>
+    <p style="margin-bottom:16px; font-size:0.9rem; color:#555;">This is the rhythm for a normal day with no piano, church, Mass, or beach trip. See the Weekly View tab for which days need which swaps.</p>
+
+    <div class="note-banner">
+      🏖️ <strong>Beach mornings (Mon & Wed):</strong> swap the 9:00–11:15 Learning + Active Play blocks for the beach trip with the kids, then resume the normal afternoon rhythm once you're home and everyone's rinsed off and fed. <strong>Beach evenings (Fri & Sun):</strong> swap the 6:15–7:00 evening play block for the family beach trip instead — pack a light dinner or snacks if going close to dinnertime.
+    </div>
+
+    <div class="schedule-grid">
+
+      <div class="schedule-row">
+        <div class="time-block color-morning"><div class="emoji">🌅</div>7:00–8:00</div>
+        <div class="activity-block"><strong>Wake Up & Morning Routine</strong><span>Everyone gets dressed, brushes teeth, makes bed. Little ones get help — see the Morning Routine checklist.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-morning"><div class="emoji">🥞</div>8:00–8:30</div>
+        <div class="activity-block"><strong>Breakfast Together</strong><span>Sit-down family breakfast. Older kids help set the table and pour drinks.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-chores"><div class="emoji">🧹</div>8:30–9:00</div>
+        <div class="activity-block"><strong>Morning Chores</strong><span>Everyone does their assigned jobs — tidy bedroom, put dishes away, wipe down table. Quick and focused.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-learn"><div class="emoji">📚</div>9:00–9:45</div>
+        <div class="activity-block"><strong>Learning Time</strong><span>Quiet activities: reading, puzzles, workbooks, drawing. Keeps minds sharp over summer. Toddler does a sensory activity.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-play"><div class="emoji">🏃</div>9:45–11:15</div>
+        <div class="activity-block"><strong>Active Free Play / Outside Time</strong><span>Backyard, bikes, sprinkler, chalk, nature walks. Get energy out before the hottest part of day!</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-swim"><div class="emoji">💧</div>11:15–12:15</div>
+        <div class="activity-block"><strong>Water Play at Home</strong><span>Sprinkler, paddling pool, water balloons in the garden. Saves real swimming for beach days — see note below.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-lunch"><div class="emoji">🥪</div>12:15–1:00</div>
+        <div class="activity-block"><strong>Lunch & Wind-Down</strong><span>Older kids help prepare simple lunch (sandwiches, fruit). Everyone helps clear up after.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-wind"><div class="emoji">😴</div>1:00–2:30</div>
+        <div class="activity-block"><strong>Quiet Time / Nap</strong><span>Toddler (2–3) naps. Older kids have quiet independent time: books, LEGOs, drawing, audiobooks. No screens yet!</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-creative"><div class="emoji">🎨</div>2:30–3:30</div>
+        <div class="activity-block"><strong>Creative / Screen Time</strong><span>Art projects, crafts, playdough — or a 45-min screen window if earned. Rotate weekly themes (space week, ocean week…).</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-outside"><div class="emoji">🌿</div>3:30–5:00</div>
+        <div class="activity-block"><strong>Afternoon Free Play</strong><span>Unstructured outdoor play, neighborhood kids, imaginative play. Let them be bored — creativity follows!</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-chores"><div class="emoji">🍳</div>5:00–5:30</div>
+        <div class="activity-block"><strong>Help with Dinner Prep</strong><span>Older kids have kitchen jobs (wash veggies, stir, set table). Toddler can tear lettuce or put napkins out.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-dinner"><div class="emoji">🍽️</div>5:30–6:15</div>
+        <div class="activity-block"><strong>Dinner Together</strong><span>Family dinner — a daily anchor. Share a "rose and thorn" (best + hardest part of the day). Kids clear their plates.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-outside"><div class="emoji">🚴</div>6:15–7:00</div>
+        <div class="activity-block"><strong>Evening Play / Family Walk</strong><span>Cooler evening air — great for a stroll, bike ride, backyard games, or a trip to the park.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-night"><div class="emoji">🛁</div>7:00–8:30</div>
+        <div class="activity-block"><strong>Bedtime Routine</strong><span>Baths/showers, PJs, teeth brushing, tidy toys. See the Bedtime Routine checklist. Stagger by age: toddler first.</span></div>
+      </div>
+
+      <div class="schedule-row">
+        <div class="time-block color-night"><div class="emoji">📖</div>8:30–9:00</div>
+        <div class="activity-block"><strong>Lights Out (Staggered)</strong><span>Toddler: 7:30. Middle (5–6): 8:00. Oldest (7–8): 8:30–9:00 with independent reading time.</span></div>
+      </div>
+
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-sky" onclick="window.print()">🖨️ Print Schedule</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ CHORES ══ -->
+  <div class="panel" id="panel-chores">
+    <p class="section-title">✅ Chores by Kid <span class="badge" style="background:var(--grass);">Age-appropriate</span></p>
+    <p style="margin-bottom:20px; font-size:0.9rem; color:#555;">Click the checkboxes to track daily completion. Chores build responsibility and life skills!</p>
+
+    <div class="kids-grid">
+
+      <!-- OLDEST -->
+      <div class="kid-card kid-oldest">
+        <div class="kid-header">
+          <h3>⭐ Oldest Child</h3>
+          <div class="age-tag">Age 7 (turning 8 in August)</div>
+        </div>
+        <div class="chore-list" id="chores-oldest">
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Make bed</strong><small>Straighten blankets & pillows</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Tidy bedroom</strong><small>Toys off floor, clothes in hamper</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Set & clear the table</strong><small>Before and after all meals</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Load the dishwasher</strong><small>Rinse & load their own dishes</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Empty small bins</strong><small>Bathroom & bedroom bins into the kitchen bin</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Wipe down bathroom sink</strong><small>Quick wipe after morning routine</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Vacuum their bedroom</strong><small>Run the handheld or small vacuum</small></div><span class="chore-freq freq-weekly">Weekly</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Help with laundry</strong><small>Sort, switch loads, fold own clothes</small></div><span class="chore-freq freq-weekly">Weekly</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Take out recycling</strong><small>Supervised outdoor responsibility</small></div><span class="chore-freq freq-weekly">Weekly</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Help with younger siblings</strong><small>Read to them or play together for 20 min</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Piano practice</strong><small>15–20 min, ideally same time each day</small></div><span class="chore-freq freq-daily">Daily</span></div>
+        </div>
+      </div>
+
+      <!-- MIDDLE -->
+      <div class="kid-card kid-middle">
+        <div class="kid-header">
+          <h3>🌟 Middle Child</h3>
+          <div class="age-tag">Age 5 (turning 6 in October)</div>
+        </div>
+        <div class="chore-list" id="chores-middle">
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Make bed</strong><small>Straighten blankets (help is ok!)</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Put toys away</strong><small>Into bins before meals & bedtime</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Carry dishes to the sink</strong><small>Their own plate & cup after eating</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Wipe down the table</strong><small>Damp cloth after meals</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Help set the table</strong><small>Place napkins, cups, or silverware</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Put dirty clothes in hamper</strong><small>Taught, then done independently</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Water the plants</strong><small>With some supervision</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Dust low surfaces</strong><small>Baseboards, coffee table, shelves</small></div><span class="chore-freq freq-weekly">Weekly</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Match & fold clean socks</strong><small>Great fine motor + independence task</small></div><span class="chore-freq freq-weekly">Weekly</span></div>
+        </div>
+      </div>
+
+      <!-- YOUNGEST -->
+      <div class="kid-card kid-youngest">
+        <div class="kid-header">
+          <h3>💫 Youngest Child</h3>
+          <div class="age-tag">Age 2 (turning 3 in July)</div>
+        </div>
+        <div class="chore-list" id="chores-youngest">
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Put toys in a bin</strong><small>One toy basket — make it a game!</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Carry their plate to the counter</strong><small>Short distance, builds routine</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Put dirty clothes in hamper</strong><small>Turn it into a "throw & cheer!" moment</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Put shoes on the rack</strong><small>By the door — show them where each time</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Put away one item of laundry</strong><small>Socks in drawer, etc.</small></div><span class="chore-freq freq-weekly">Weekly</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Wipe spills with a cloth</strong><small>Hand them a cloth — they feel capable!</small></div><span class="chore-freq freq-daily">Daily</span></div>
+          <div class="chore-item"><div class="chore-check" onclick="toggleCheck(this)"></div><div class="chore-text"><strong>Help put napkins on table</strong><small>Simple contribution at mealtimes</small></div><span class="chore-freq freq-daily">Daily</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="reset-bar">
+      <button class="btn-ghost" onclick="resetAllChecks()">↺ Reset all checkboxes</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ MY CHORES ══ -->
+  <div class="panel" id="panel-mychores">
+    <p class="section-title">🧺 My Chores <span class="badge" style="background:#8D6E63;">Spread across the week</span></p>
+    <p style="margin-bottom:20px; font-size:0.9rem; color:#555;">Your own household tasks, distributed so no single day is overloaded — and lighter on beach days (Mon/Wed mornings, Fri/Sun evenings).</p>
+
+    <div class="mychore-table-wrap">
+      <table class="mychore-table">
+        <tr>
+          <th>Task</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
+        </tr>
+        <tr>
+          <td class="row-label">🍳 Cooking</td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-yes">✓</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🧺 Laundry — load</td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🧽 Wash floors</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🪶 Dust</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🧻 Bathrooms (deep clean)</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🛒 Groceries</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🪟 Windows / glass</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">📦 Meal plan / prep for week</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🧦 Laundry — fold & put away</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+        </tr>
+        <tr>
+          <td class="row-label">🛏️ Change bedsheets</td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-dash">—</span></td>
+          <td><span class="mc-yes">✓</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <p class="section-title" style="font-size:1.2rem;">📌 Why It's Spread This Way</p>
+    <div class="daily-anchor-grid">
+      <div class="anchor-card">
+        <h4>🏖️ Beach mornings (Mon/Wed)</h4>
+        <ul>
+          <li>Only light tasks — cooking + one load of laundry</li>
+          <li>Floors/dusting saved for Wed afternoon, after the beach</li>
+        </ul>
+      </div>
+      <div class="anchor-card">
+        <h4>🎹 Tuesday</h4>
+        <ul>
+          <li>Groceries done while eldest is at piano, or after</li>
+          <li>Fold & put away laundry once babysitter takes over evening</li>
+        </ul>
+      </div>
+      <div class="anchor-card">
+        <h4>⛪ Mon/Thu evenings</h4>
+        <ul>
+          <li>Two eldest are out — quiet window to fold laundry with just the toddler around</li>
+        </ul>
+      </div>
+      <div class="anchor-card">
+        <h4>🗓️ Saturday</h4>
+        <ul>
+          <li>Bathrooms + meal planning before the evening Mass commitment</li>
+          <li>Heaviest admin day, but no morning rush</li>
+        </ul>
+      </div>
+      <div class="anchor-card">
+        <h4>🙏 Sunday</h4>
+        <ul>
+          <li>Bedsheets + windows — calm admin tasks around prayer time and the evening beach trip</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note-banner" style="margin-top:20px;">
+      💡 <strong>Tip:</strong> the kids' chores (previous tab) double as your relief valve — table-wiping, dish-clearing, and tidying done by them daily means your list here stays focused on the bigger jobs only you can do.
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-coral" onclick="window.print()">🖨️ Print My Chores</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ ROUTINE ══ -->
+  <div class="panel" id="panel-routine">
+    <p class="section-title">🌅 Daily Routines <span class="badge" style="background:var(--coral);">Tap to check off</span></p>
+    <p style="margin-bottom:20px; font-size:0.9rem; color:#555;">Post these on the fridge! Kids love checking off steps independently.</p>
+
+    <div class="routine-grid">
+
+      <div class="routine-card">
+        <div class="routine-header routine-morning">🌞 Morning Routine</div>
+        <div class="routine-steps">
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">1</div><span class="step-emoji">🚽</span><span class="step-text">Use the bathroom</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">2</div><span class="step-emoji">👕</span><span class="step-text">Get dressed</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">3</div><span class="step-emoji">🛏️</span><span class="step-text">Make your bed</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">4</div><span class="step-emoji">🦷</span><span class="step-text">Brush teeth</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">5</div><span class="step-emoji">💆</span><span class="step-text">Brush / comb hair</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">6</div><span class="step-emoji">🥞</span><span class="step-text">Come to breakfast</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">7</div><span class="step-emoji">🧹</span><span class="step-text">Do your morning chore</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num morning-num">8</div><span class="step-emoji">🕘</span><span class="step-text">Ready for learning time!</span></div>
+        </div>
+      </div>
+
+      <div class="routine-card">
+        <div class="routine-header routine-lunch">🌿 Midday Reset</div>
+        <div class="routine-steps">
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num lunch-num">1</div><span class="step-emoji">🙌</span><span class="step-text">Wash hands before lunch</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num lunch-num">2</div><span class="step-emoji">🥪</span><span class="step-text">Help prepare lunch</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num lunch-num">3</div><span class="step-emoji">🍽️</span><span class="step-text">Eat together at the table</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num lunch-num">4</div><span class="step-emoji">🧺</span><span class="step-text">Clear your own dishes</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num lunch-num">5</div><span class="step-emoji">🪥</span><span class="step-text">Brush teeth</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num lunch-num">6</div><span class="step-emoji">🧸</span><span class="step-text">Grab a quiet time activity</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num lunch-num">7</div><span class="step-emoji">😴</span><span class="step-text">Quiet time / nap (toddler)</span></div>
+        </div>
+      </div>
+
+      <div class="routine-card">
+        <div class="routine-header routine-bedtime">🌙 Bedtime Routine</div>
+        <div class="routine-steps">
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">1</div><span class="step-emoji">🧹</span><span class="step-text">Tidy toys off the floor</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">2</div><span class="step-emoji">🛁</span><span class="step-text">Bath or shower</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">3</div><span class="step-emoji">👚</span><span class="step-text">Put on pyjamas</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">4</div><span class="step-emoji">🦷</span><span class="step-text">Brush teeth & wash face</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">5</div><span class="step-emoji">👕</span><span class="step-text">Put tomorrow's clothes out</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">6</div><span class="step-emoji">📚</span><span class="step-text">Story time / reading</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">7</div><span class="step-emoji">💬</span><span class="step-text">Chat about the day</span></div>
+          <div class="step-item" onclick="toggleStep(this)"><div class="step-num bedtime-num">8</div><span class="step-emoji">🌙</span><span class="step-text">Lights out — goodnight!</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="reset-bar">
+      <button class="btn-ghost" onclick="resetAllSteps()">↺ Reset all routines</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ TIPS ══ -->
+  <div class="panel" id="panel-tips">
+    <p class="section-title">💡 Tips & Ideas <span class="badge" style="background:var(--lavender);">Sanity Savers</span></p>
+
+    <div class="tips-grid">
+
+      <div class="tip-card">
+        <h3>🏆 Reward Ideas</h3>
+        <ul>
+          <li>Sticker chart — fill the week, choose a Friday activity</li>
+          <li>Extra screen time as a bonus (not a default)</li>
+          <li>Get to pick dinner or dessert one night</li>
+          <li>Stay up 30 min later on Friday night</li>
+          <li>"Mom's Helper" badge for extra initiative</li>
+          <li>Small treasure box prizes for big accomplishments</li>
+        </ul>
+      </div>
+
+      <div class="tip-card">
+        <h3>🏖️ Beach Day Logistics</h3>
+        <ul>
+          <li>Pack the beach bag the night before — sunscreen, hats, towels</li>
+          <li>Mon/Wed mornings: go early (before 11am) to beat the heat</li>
+          <li>Fri/Sun evenings: go after the worst heat, pack a picnic dinner</li>
+          <li>Puddle jumper / floaties non-negotiable for the toddler</li>
+          <li>Bring shade — umbrella or pop-up tent for nap-prone toddler</li>
+          <li>Rinse-off bag (dry clothes + wipes) for the car ride home</li>
+        </ul>
+      </div>
+
+      <div class="tip-card">
+        <h3>🎨 Creative Week Themes</h3>
+        <ul>
+          <li><strong>Ocean Week</strong> — crafts, books, documentaries</li>
+          <li><strong>Space Week</strong> — planets, star gazing, rocket crafts</li>
+          <li><strong>Cooking Week</strong> — each kid picks one simple recipe</li>
+          <li><strong>Nature Week</strong> — scavenger hunts, pressed flowers</li>
+          <li><strong>Build-It Week</strong> — cardboard boxes, tape, and imagination</li>
+          <li><strong>Music Week</strong> — make instruments, dance parties</li>
+        </ul>
+      </div>
+
+      <div class="tip-card">
+        <h3>🕊️ Sibling Harmony</h3>
+        <ul>
+          <li>Give oldest a "helper" role (not a second parent!)</li>
+          <li>Build in one-on-one time with each child weekly</li>
+          <li>Create a "problem solving corner" for disagreements</li>
+          <li>Pair up different kids for different chores</li>
+          <li>Celebrate teamwork moments loudly and often</li>
+          <li>Age-gap crafts: oldest "teaches" a skill to younger one</li>
+        </ul>
+      </div>
+
+      <div class="tip-card">
+        <h3>📱 Screen Time Strategy</h3>
+        <ul>
+          <li>Earn screens — chores + learning time first</li>
+          <li>Set a visual timer so no arguments about ending</li>
+          <li>Curate playlists / apps in advance, not on the fly</li>
+          <li>Screen-free mealtimes, mornings, and bedtime</li>
+          <li>Co-view sometimes — ask questions about what they watch</li>
+          <li>No screens for the 2-year-old as a default</li>
+        </ul>
+      </div>
+
+      <div class="tip-card">
+        <h3>🧠 Preventing Summer Slide</h3>
+        <ul>
+          <li>20 min reading every day — non-negotiable</li>
+          <li>Thursday library visit — let kids choose their own books</li>
+          <li>Simple math in daily life: count groceries, tell time</li>
+          <li>Khan Academy Kids app (free) for the 5-year-old</li>
+          <li>Audiobooks during quiet time for all ages</li>
+          <li>Let them write "letters" to grandparents or friends</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // TAB SWITCHING
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // CHORE CHECKS
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    el.textContent = el.classList.contains('checked') ? '✓' : '';
+  }
+  function resetAllChecks() {
+    document.querySelectorAll('.chore-check').forEach(el => {
+      el.classList.remove('checked');
+      el.textContent = '';
+    });
+  }
+
+  // ROUTINE STEPS
+  function toggleStep(el) {
+    el.classList.toggle('done');
+  }
+  function resetAllSteps() {
+    document.querySelectorAll('.step-item').forEach(el => el.classList.remove('done'));
+  }
+</script>
+
+</body>
+</html>
